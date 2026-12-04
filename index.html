@@ -34,10 +34,18 @@ p{margin:0 0 .7em;max-width:70ch}
 .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
 .ctl{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
 .ctl label{font-weight:600;display:block}
-.tv{display:flex;align-items:baseline;gap:10px;margin:4px 0 6px}
+.tv{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:4px 0 6px}
 .tv output{font:700 clamp(44px,6vw,60px)/1 "Archivo Narrow",Archivo,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:44px;accent-color:var(--goldbar);margin:0}
 .scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.ctl label small{font-weight:500;color:var(--mute);font-size:14px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--gold2);color:#111;white-space:nowrap}
+.pill[hidden]{display:none}
+.oneline{font-size:14px;font-weight:600;margin:0 0 2px;max-width:none}
+.explain{margin-top:18px;border-left:4px solid var(--goldbar);background:var(--panel);border-radius:0 8px 8px 0;padding:12px 14px;font-size:15px;line-height:1.5}
+.explain p{margin:0}.explain p+p{margin-top:10px}
+.explain strong{display:block;font-size:15px}
+.sp{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 14px;font-size:15px;margin:14px 0 16px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 button,.num{font:inherit;font-size:15px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer}
 .num{width:96px;font-size:16px;padding:0 10px}
@@ -88,7 +96,7 @@ footer{font-size:13px;color:var(--mute)}
  <div class="wrap">
   <div class="kick">QM 47400 Poster-to-Product · Group 08</div>
   <h1>E-Commerce Session Prioritizer</h1>
-  <p>Pick a minimum model score to choose which shopping sessions enter a <strong>controlled promotional test</strong>. The score ranks purchase intent; only the test can show whether an offer adds purchases.</p>
+  <p>Pick a minimum model score to choose which shopping sessions enter a <strong>controlled promotional test</strong>. The score ranks purchase intent; it is not a chance of buying, and only the test can show whether an offer adds purchases.</p>
   <div class="meta"><span id="m-n">9,864 sessions scored</span><span>Random Forest, out-of-fold scores from 5-fold CV</span><span>Locked holdout (2,466 sessions) not used</span></div>
  </div>
 </header>
@@ -99,21 +107,25 @@ footer{font-size:13px;color:var(--mute)}
   <div>
    <h2 id="h-sel" class="sr">Select sessions</h2>
    <div class="ctl">
-    <label for="thr">Minimum Random Forest score</label>
-    <div class="tv"><output id="tout" for="thr">0.50</output><span style="color:var(--mute)">and above qualifies</span></div>
-    <input id="thr" type="range" min="0" max="1" step="0.01" value="0.50" aria-describedby="thr-help">
+    <label for="thr">Minimum Random Forest score <small>(a ranking cut-off)</small></label>
+    <div class="tv"><output id="tout" for="thr">0.50</output><span style="color:var(--mute)">and above qualifies</span><span class="pill" id="startpill">Starting point</span></div>
+    <p class="oneline" id="ex-line">Ranking cut-off: not a 50% chance of buying, and not an optimal setting.</p>
+    <input id="thr" type="range" min="0" max="1" step="0.01" value="0.50" aria-describedby="ex-line thr-help">
     <div class="scale"><span>0.00 · everyone</span><span>1.00 · no one</span></div>
     <div class="row">
      <input id="tnum" class="num" type="number" min="0" max="1" step="0.01" value="0.50" aria-label="Threshold value">
-     <button data-p="0.30">0.30</button><button data-p="0.40">0.40</button><button data-p="0.50" aria-pressed="true">0.50</button><button data-p="0.60">0.60</button>
+     <button data-p="0.30">0.30</button><button data-p="0.40">0.40</button><button data-p="0.50" aria-pressed="true">0.50 start</button><button data-p="0.60">0.60</button>
     </div>
-    <p id="thr-help" style="font-size:13px;color:var(--mute);margin:10px 0 0">Default 0.50 matches the G1 storyboard. Use arrow keys for 0.01 steps.</p>
    </div>
    <div class="kpis" aria-live="polite">
     <div class="k lead"><b id="k-q">911</b><span>sessions qualify</span></div>
     <div class="k"><b id="k-p">9.24%</b><span>of <span id="k-n">9,864</span> scored sessions</span></div>
     <div class="k"><b id="k-b">403</b><span id="k-bs">historical buyers in this group</span></div>
     <div class="k"><b id="k-r">26.4%</b><span>of all <span id="k-tb">1,526</span> buyers captured</span></div>
+   </div>
+   <div class="explain" id="thr-help">
+    <p><strong id="ex-h">0.50 is not a 50% chance of buying.</strong>The score ranks sessions from most to least buyer-like; it is not a calibrated probability. <span id="ex-ev">Sessions scoring 0.45 to 0.55 actually purchased <b>35.0%</b> of the time (242 of 692).</span></p>
+    <p><strong>0.50 is a starting point, not the best setting.</strong>It carries over from the G1 storyboard; the model does not pick an optimal cut-off. Move the slider until the qualifying count fits your offer budget and still leaves room for a no-offer control group. Higher means fewer, stronger-intent sessions; lower means a larger test.</p>
    </div>
   </div>
   <figure style="margin:0">
@@ -181,19 +193,19 @@ footer{font-size:13px;color:var(--mute)}
  <div class="wrap">
   <h2 id="h-lim" style="margin-bottom:18px">Evidence and limitations</h2>
   <div class="lim">
+   <div><h3>Calibration</h3><p>Scores are not calibrated probabilities. Read 0.50 as a cut-off for ranking, not "a 50% chance of buying". Calibrate before using scores to forecast purchases.</p></div>
+   <div><h3>Choosing the threshold</h3><p>0.50 is a starting point, not an optimum. Set it by budget, offer cost, how many sessions the team can treat, and the size of test needed.</p></div>
    <div><h3>Data</h3><p>online_shoppers_intention.csv: 12,330 shopping sessions, 17 predictors, outcome Revenue (purchase yes/no, 15.5% yes). PageValues was excluded because of prediction-time leakage risk.</p></div>
    <div><h3>Evaluation</h3><p>Stratified 80/20 split (seed 474): 9,864 development sessions and a 2,466-session locked holdout. Models were tuned and compared with stratified five-fold cross-validation, using Average Precision as the main metric.</p></div>
    <div><h3>What the scores are</h3><p>Each session's score comes from the fold where it was held out, so no session is scored by a model that saw it. They are historical development sessions, not live customers.</p></div>
-   <div><h3>Calibration</h3><p>Scores are not calibrated probabilities. Read 0.50 as a cut-off for ranking, not "a 50% chance of buying". Calibrate before using scores to forecast purchases.</p></div>
    <div><h3>Locked holdout</h3><p>The holdout stays untouched so one final, unbiased check remains. Using it to pick a threshold or a model would make that check optimistic.</p></div>
-   <div><h3>Choosing the threshold</h3><p>0.50 is a starting point, not an optimum. Set it by budget, offer cost, how many sessions the team can treat, and the size of test needed.</p></div>
    <div><h3>Timing of the decision</h3><p>Several inputs (time on page, exit and bounce rates) describe the whole session. A live pilot must score sessions at a fixed moment, using only what is known then, and re-check performance.</p></div>
    <div><h3>Proving the offer works</h3><p>Only a randomized experiment can show promotional effectiveness: compare purchase rates of offered and held-back sessions with the same scores.</p></div>
   </div>
  </div>
 </section>
 </main>
-<footer class="band" style="border-top:1px solid var(--line)"><div class="wrap">Group 08 · Sam Ruzas, Yoav Naturman, Hector Silen, Han Huang · QM 47400 Predictive Analytics, Purdue University · Prototype for the Round 03 Sprint Review. Figures come from the team's exported out-of-fold scores (p2p_scored_rows.csv) and the final poster.</div></footer>
+<footer class="band" style="border-top:1px solid var(--line)"><div class="wrap">Group 08 · Sam Ruzas, Yoav Naturman, Hector Silen, Han Huang · QM 47400 Predictive Analytics, Purdue University · Prototype for the Round 03 Sprint Review, revised after G3 user testing (December 2026). Figures come from the team's exported out-of-fold scores (p2p_scored_rows.csv) and the final poster.</div></footer>
 <div id="toast" role="status"></div>
 
 <script src="data.js"></script>
@@ -249,7 +261,7 @@ function drawHist() {
   const step = W < 520 ? 0.25 : 0.1;
   for (let v = 0; v <= 1.0001; v += step) g += `<text x="${L + pw * v}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${v.toFixed(W < 520 ? 2 : 1)}</text>`;
   const tx = L + pw * t, anchor = t > 0.7 ? 'end' : 'start', off = t > 0.7 ? -6 : 6;
-  g += `<line x1="${tx}" x2="${tx}" y1="${T - 6}" y2="${T + ph}" stroke="var(--ink)" stroke-width="2"/><text x="${tx + off}" y="${T + 6}" text-anchor="${anchor}" font-size="13" font-weight="700" fill="var(--ink)">${t.toFixed(2)}: ${fmt(cur.n)} qualify</text>`;
+  g += `<line x1="${tx}" x2="${tx}" y1="${T - 6}" y2="${T + ph}" stroke="var(--ink)" stroke-width="2"/><text x="${tx + off}" y="${T + 6}" text-anchor="${anchor}" font-size="13" font-weight="700" fill="var(--ink)">${t.toFixed(2)}${t === 0.5 ? ' start' : ''}: ${fmt(cur.n)} qualify</text>`;
   s.innerHTML = g;
 }
 
@@ -262,11 +274,14 @@ function recText() {
    <li><strong>Randomly split them</strong> into an offer group and a no-offer control group (for example ${fmt(n - half)} and ${fmt(half)}). Randomize within the selected group, never by score.</li>
    <li><strong>Compare purchase rates</strong> between the two groups. The difference is the offer's incremental effect; compare it with the cost of the offers.</li>
    <li><strong>Scale up only if</strong> the offer group buys measurably more than the control. Consider repeating the test in a lower score band, where shoppers may be more persuadable.</li></ol>`;
+  const start = t === 0.5
+    ? `<p class="sp"><strong>This uses the 0.50 starting point, not an optimal threshold.</strong> Keep it if about ${fmt(n - half)} offers (one half of the group; the other half is the no-offer control) fit the pilot budget. Otherwise move the slider until the count matches what the team can afford.</p>`
+    : `<p class="sp"><strong>Threshold moved from the 0.50 starting point to ${t.toFixed(2)}.</strong> No cut-off is optimal from the model alone; check that about ${fmt(n - half)} offers fit the pilot budget.</p>`;
   if (n < 100) return {tag: 'Very small group', h: `Only ${fmt(n)} sessions qualify at ${t.toFixed(2)}`,
     b: `<p>This group is probably too small for a randomized test to detect a difference. Lower the threshold to widen the pilot.</p>` + base};
   if (n > N / 2) return {tag: 'Broad selection', h: `${fmt(n)} sessions qualify: little prioritization`,
     b: `<p>More than half of all sessions qualify, so the score is doing little to focus the budget. Raise the threshold unless the budget covers this volume.</p>` + base};
-  return {tag: 'Recommendation', h: `Prioritize ${fmt(n)} sessions for testing`, b: base};
+  return {tag: t === 0.5 ? 'Recommendation at the starting point' : 'Recommendation', h: `Prioritize ${fmt(n)} sessions for testing`, b: start + base};
 }
 
 function drawTable() {
@@ -289,7 +304,23 @@ function update(v, from) {
   $('k-r').textContent = pct(cur.buyers, totalBuyers);
   const r = recText(); $('rec-tag').textContent = r.tag; $('h-rec').textContent = r.h; $('rec-body').innerHTML = r.b;
   $('dl').disabled = $('cp').disabled = cur.n === 0;
+  $('startpill').hidden = t !== 0.5;
+  explain();
   drawTable(); drawHist();
+}
+
+// Plain-language check next to the slider: what a score near the cut-off meant in the historical data
+function explain() {
+  const lo = Math.round((t - 0.05) * 100) / 100, hi = Math.round((t + 0.05) * 100) / 100;
+  const band = R.filter(r => r[3] >= lo && r[3] < hi), k = band.reduce((s, r) => s + r[2], 0);
+  const pc = Math.round(t * 100), an = /^(8|11$|18$)/.test(String(pc)) ? 'an' : 'a';
+  $('ex-h').textContent = t >= 0.05 && t <= 0.95 ? `${t.toFixed(2)} is not ${an} ${pc}% chance of buying.` : 'A score is not a chance of buying.';
+  $('ex-line').textContent = t >= 0.05 && t <= 0.95
+    ? `Ranking cut-off: not ${an} ${pc}% chance of buying` + (t === 0.5 ? ', and not an optimal setting.' : '.')
+    : 'Ranking cut-off, not a chance of buying.';
+  $('ex-ev').innerHTML = band.length >= 30
+    ? `Sessions scoring ${Math.max(0, lo).toFixed(2)} to ${Math.min(1, hi).toFixed(2)} actually purchased <b>${(100 * k / band.length).toFixed(1)}%</b> of the time (${fmt(k)} of ${fmt(band.length)}).`
+    : `Too few sessions score near ${esc(t.toFixed(2))} to show how often they purchased.`;
 }
 
 function toast(m) { const e = $('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); }
